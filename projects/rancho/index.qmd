@@ -1,0 +1,42 @@
+---
+title: "Rancho: Winter-Safe Crutch Tip"
+subtitle: "Macalester Macathon 2026 · People's Choice Award · Team Sankofa (5 members)"
+page-layout: article
+---
+
+> *How might we improve the mobility experience for crutch users during harsh weather conditions (snow and rain)?*
+
+Rancho is a crutch tip built for Minnesota winters. On dry floors it works like a normal rubber tip. When it snows, one quarter twist takes off the bottom cap and exposes a pad of soft rubber spikes that grip packed snow and slush. We pitched it at the 2026 Macalester Macathon and won the People's Choice Award.
+
+## Interactive 3D model
+
+<div class="model-frame">
+<iframe src="model.html" title="Interactive 3D model of the Rancho crutch tip" loading="lazy" allowfullscreen></iframe>
+</div>
+
+<p class="model-help">Drag to turn the model. Drag the bottom cap sideways to twist it off, and tap it to put it back. <a href="model.html" target="_blank" rel="noopener">Open full screen</a></p>
+
+## The problem
+
+One slip can undo weeks of recovery. Standard crutch tips are smooth rubber, which is fine indoors and dangerous on snow, slush and wet pavement. In the Twin Cities, winters with more snowfall see more slip-and-fall injuries, and around 10 million people in the U.S. use crutches temporarily after an injury.
+
+## The design
+
+- **Twist-off cap.** A quarter turn releases the smooth outer cap. Twist it back on and it clicks into place for indoor floors.
+- **Soft spike pad.** Thick-rooted rubber spikes fan outward toward the rim so they dig in and resist sideways slips, without scratching floors the way steel spikes do.
+- **Shock-absorbing core.** A viscoelastic gel puck under a rigid acetal (POM) cup compresses with each step to soften the jolt on wrists and shoulders.
+- **Drainage and seal.** Channels push water and slush out the sides, and an O-ring keeps the twist lock dry.
+
+## The numbers
+
+| Market | Size |
+|---|---|
+| Total addressable market: crutch users worldwide | $1 billion |
+| Serviceable market: regions with snowy or rainy seasons | $380 million |
+| Obtainable market: 5% of the serviceable market | $19 million |
+
+We costed a first run of 50 pairs (100 tips) at **$11.76 per tip**, made up of $5.00 fixed and $6.76 variable costs, or $1,176 in total. Materials are silica-reinforced rubber, viscoelastic PU gel and acetal. We proposed a retail price of **$35 per pair**, with production taking 3–4 weeks.
+
+<p class="model-help">Rancho is a student concept from a design competition, not a certified medical device. Dimensions and costs are design targets.</p>
+
+[Back to projects](../../projects.qmd){.more-link}

@@ -27,6 +27,10 @@
 
 - title: "Rancho: Winter-Safe Crutch Tip"
   when: "Macalester Macathon 2026, People's Choice Award"
-  description: "A weather-adaptive crutch tip that cuts slip risk on snow and rain, designed with Team Sankofa (5 members). A twist-off cap exposes rubber snow spikes over a shock-absorbing gel core. We sized a $380M serviceable market and modeled unit economics at an $11.76 cost against a $35 retail price per pair."
-  tech: "Product design, market sizing, unit economics"
-  fallback: "Rancho · Winter-Safe Crutch Tip"
+  description: "A crutch tip for snow and rain, designed with Team Sankofa (5 members). A quarter twist removes the cap to expose soft rubber spikes over a shock-absorbing gel core. We sized a $380M serviceable market and costed the tip at $11.76 each against a $35 retail price per pair."
+  tech: "Interactive 3D model, market sizing, unit economics"
+  image: images/projects/rancho.png
+  path: projects/rancho/index.html
+  links:
+    - text: "Explore the 3D model"
+      href: projects/rancho/index.html

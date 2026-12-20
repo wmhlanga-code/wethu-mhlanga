@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rancho 3D model</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: spec-sheet split — rotating model stage on the left, controls + parts + specs on the right; stacks on phones */
+:root{
+  --bg:#eef2f5; --surface:#ffffff; --ink:#16202b; --muted:#5a6878; --line:#d3dbe3;
+  --ice:#2f7fbf; --safety:#d9561a; --stage:#dfe7ee; --nub:#2f8f9d;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f151c; --surface:#16202a; --ink:#e6edf3; --muted:#93a3b3; --line:#2a3744;
+  --ice:#6bb2ea; --safety:#ff8a4c; --stage:#121b24; --nub:#5cc3d1; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f151c; --surface:#16202a; --ink:#e6edf3; --muted:#93a3b3; --line:#2a3744;
+  --ice:#6bb2ea; --safety:#ff8a4c; --stage:#121b24; --nub:#5cc3d1; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 40px}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(40px,6vw,64px);line-height:.95;letter-spacing:.01em;margin:4px 0 0;text-wrap:balance}
+h1 span{color:var(--ice)}
+.lede{max-width:56ch;color:var(--muted);margin:0}
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+
+.stage{position:relative;background:var(--stage);border:1px solid var(--line);border-radius:6px;overflow:hidden;aspect-ratio:4/5;max-width:100%;min-height:420px}
+@media (max-width:860px){.stage{aspect-ratio:1/1;min-height:340px}}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.stage canvas.onbase,.stage canvas.twisting{cursor:ew-resize}
+.stage canvas.oncap{cursor:pointer}
+.marker{position:absolute;transform:translate(-50%,-50%);pointer-events:none;font-family:var(--mono);font-size:11px;font-weight:500;
+  width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--ink);
+  border:1.5px solid var(--ink);transition:opacity .2s}
+.marker.hot{background:var(--ice);border-color:var(--ice);color:#fff}
+.hud{position:absolute;left:12px;top:12px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 12px;
+  font-family:var(--mono);font-size:12px;display:grid;grid-template-columns:auto auto;column-gap:14px;row-gap:2px;font-variant-numeric:tabular-nums}
+.hud dt{color:var(--muted)} .hud dd{margin:0;text-align:right}
+.state{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:700;font-size:18px;letter-spacing:.03em;text-transform:uppercase;margin-bottom:4px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--muted)}
+.state.snow{color:var(--nub)} .state.snow .dot{background:var(--nub)}
+.state.mid{color:var(--safety)} .state.mid .dot{background:var(--safety)}
+.coach{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);background:var(--ink);color:var(--surface);font-size:13px;font-weight:500;
+  padding:7px 14px;border-radius:999px;white-space:nowrap;pointer-events:none;transition:opacity .4s;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis}
+.coach.gone{opacity:0}
+.hint{position:absolute;right:12px;bottom:10px;left:12px;text-align:right;font-family:var(--mono);font-size:11px;color:var(--muted)}
+
+.panel{display:flex;flex-direction:column;gap:18px}
+.block{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px 18px}
+.block h2{font-family:var(--display);font-weight:700;font-size:22px;letter-spacing:.02em;text-transform:uppercase;margin:0 0 10px}
+.toggle{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden}
+.toggle button,.views button{font:600 14px var(--body);padding:11px 8px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.toggle button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.toggle button#offBtn[aria-pressed="true"]{background:var(--nub);color:#fff}
+.views{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.views button{border:1px solid var(--line);border-radius:4px;padding:7px 12px;font-weight:500;font-size:13px}
+.views button[aria-pressed="true"]{border-color:var(--ice);color:var(--ice)}
+.wx{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.wx .lbl{font-family:var(--mono);font-size:12px;color:var(--muted);margin-right:2px}
+.wx button{border:1px solid var(--line);border-radius:4px;padding:6px 11px;font:500 13px var(--body);background:transparent;color:var(--ink);cursor:pointer}
+.wx button[aria-pressed="true"]{border-color:var(--ice);color:var(--ice)}
+.views button:hover,.toggle button:hover{outline:2px solid var(--ice);outline-offset:-2px}
+button:focus-visible{outline:2px solid var(--safety);outline-offset:2px}
+.modeNote{margin:12px 0 0;font-size:13.5px;color:var(--muted);min-height:3.2em}
+
+.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.steps li::marker{font-family:var(--mono);color:var(--ice)}
+
+.parts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.parts li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.parts li:first-child{border-top:0}
+.parts .k{font-family:var(--mono);font-size:12px;font-weight:500;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;margin-top:1px}
+.parts li:hover .k{background:var(--ice);border-color:var(--ice);color:#fff}
+.parts b{display:block;font-weight:600}
+.parts span{font-size:13.5px;color:var(--muted)}
+
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+td{padding:7px 0;border-top:1px solid var(--line);vertical-align:top}
+tr:first-child td{border-top:0}
+td:last-child{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:12px}
+.foot{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;max-width:80ch}
+@media (prefers-reduced-motion:reduce){.marker,.coach{transition:none}}
+
+/* model-only view: hide all text and controls, model fills the window */
+header,.panel,.foot,.hud,.hint,.coach,.marker{display:none!important}
+html,body{height:100%}
+body{padding:0!important;margin:0;overflow:hidden;background:var(--stage)}
+.wrap,.grid{display:block!important;max-width:none!important;margin:0!important;gap:0!important}
+.stage{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;aspect-ratio:auto!important;border:0!important;border-radius:0!important;min-height:0!important}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">Concept model · v0.7 · quarter-twist cap, soft spikes</div>
+      <h1>Grip <span>Shift</span></h1>
+    </div>
+    <p class="lede">One quarter twist to the side and the bottom cap comes off. Underneath is a pad of many small soft spikes made of cold-rated rubber, for snow and slush. Push the cap back on and twist it once to lock it for smooth indoor floors.</p>
+  </header>
+
+  <div class="grid">
+    <div class="stage" id="stage">
+      <canvas id="c" aria-label="Rotatable 3D model of the Grip Shift crutch tip. Drag the bottom cap sideways a quarter turn to release it."></canvas>
+      <dl class="hud" aria-live="polite">
+        <div class="state" id="state"><span class="dot"></span><span id="stateText">Cap on · floor</span></div>
+        <dt>Twist</dt><dd id="rTwist">0° of 90°</dd>
+        <dt>Contact</dt><dd id="rContact">Smooth sole</dd>
+      </dl>
+      <div class="coach" id="coach">Drag the bottom cap to the side to twist it off</div>
+      <div class="hint">Drag the cap to twist · tap the cap to put it back · drag elsewhere to turn</div>
+    </div>
+
+    <div class="panel">
+      <section class="block">
+        <h2>Cap</h2>
+        <div class="toggle" role="group" aria-label="Cap position">
+          <button id="onBtn" aria-pressed="true">Cap on · floor</button>
+          <button id="offBtn" aria-pressed="false">Cap off · snow</button>
+        </div>
+        <div class="views" role="group" aria-label="Camera view">
+          <button data-view="side">Side view</button>
+          <button data-view="seam">Close-up</button>
+          <button data-view="under">Underside</button>
+          <button id="stepBtn">Test a step</button>
+          <button id="cutBtn" aria-pressed="false">Cutaway</button>
+        </div>
+        <div class="wx" role="group" aria-label="Weather preview">
+          <span class="lbl">Weather</span>
+          <button data-wx="clear" aria-pressed="true">Clear</button>
+          <button data-wx="snow" aria-pressed="false">Snow</button>
+          <button data-wx="rain" aria-pressed="false">Rain</button>
+        </div>
+        <p class="modeNote" id="modeNote">The smooth siped sole is on the ground. It grips wet tile and dry pavement indoors and out.</p>
+      </section>
+
+      <section class="block">
+        <h2>How it works</h2>
+        <ol class="steps">
+          <li>Twist the bottom cap a quarter turn to one side. It clicks out of its lock.</li>
+          <li>Pull it off. The soft-spike pad is now the part touching the ground.</li>
+          <li>Clip the cap to the crutch handle so it doesn't get lost.</li>
+          <li>Inside, push the cap on and twist it back a quarter turn until it clicks.</li>
+        </ol>
+      </section>
+
+      <section class="block">
+        <h2>Parts</h2>
+        <ul class="parts" id="parts">
+          <li data-part="A"><span class="k">A</span><div><b>Crutch shaft</b><span>Standard aluminum crutch leg. No modification needed.</span></div></li>
+          <li data-part="B"><span class="k">B</span><div><b>Clamp band</b><span>Adjustable stainless band. Fits 19–25 mm legs.</span></div></li>
+          <li data-part="C"><span class="k">C</span><div><b>Upper body</b><span>Stays on the crutch. Holds the spike pad and the thread.</span></div></li>
+          <li data-part="D"><span class="k">D</span><div><b>Seam and twist lock</b><span>One thin line 12 mm up. Three lugs behind it lock the cap with a quarter turn.</span></div></li>
+          <li data-part="E"><span class="k">E</span><div><b>Removable cap</b><span>Silica-reinforced rubber, ridged so you can twist it with gloves. Smooth siped sole for floors.</span></div></li>
+          <li data-part="F"><span class="k">F</span><div><b>Weatherproof spike pad</b><span>Thick-rooted rubber spikes with hard-wearing dark tips. They fan outward toward the rim, up to 20°, so they dig in and resist sideways slips on snow.</span></div></li>
+          <li data-part="J"><span class="k">J</span><div><b>Rigid ferrule</b><span>Acetal (POM) cup that the metal shaft sits in. It holds the shaft straight and spreads each step's load evenly onto the gel core below.</span></div></li>
+          <li data-part="I"><span class="k">I</span><div><b>Shock-absorbing core</b><span>Viscoelastic PU gel puck under the ferrule. It compresses on each step and soaks up the jolt before it reaches the wrists and shoulders.</span></div></li>
+          <li data-part="H"><span class="k">H</span><div><b>Drain channels and seal</b><span>Six drain spokes and matching rim notches push water and slush out sideways. An O-ring keeps water out of the twist lock.</span></div></li>
+          <li data-part="G"><span class="k">G</span><div><b>Flex bellows and air pocket</b><span>Three soft ribs at the neck and a sealed air pocket inside compress on each step to soak up impact.</span></div></li>
+        </ul>
+      </section>
+
+      <section class="block">
+        <h2>Design targets</h2>
+        <table>
+          <tr><td>Base diameter</td><td>50 mm</td></tr>
+          <tr><td>Seam height above ground</td><td>12 mm</td></tr>
+          <tr><td>Cap lock</td><td>¼ turn · 90° · click</td></tr>
+          <tr><td>Soft spikes</td><td>~60 × 9 mm, Ø4 mm root</td></tr>
+          <tr><td>Spike angle</td><td>0° center → 20° out at rim</td></tr>
+          <tr><td>Drainage</td><td>6 drain spokes + 6 rim notches</td></tr>
+          <tr><td>Water seal</td><td>O-ring at the twist lock</td></tr>
+          <tr><td>Contact patch</td><td>Ø40 mm flat, 6 mm round edge</td></tr>
+          <tr><td>Outer tread (body, cap, spikes)</td><td>Silica-reinforced rubber</td></tr>
+          <tr><td>Shock core</td><td>Viscoelastic PU gel</td></tr>
+          <tr><td>Rigid insert (ferrule)</td><td>Acetal / POM</td></tr>
+          <tr><td>Shock core size</td><td>Ø22 × 14 mm puck</td></tr>
+          <tr><td>Shock travel per step</td><td>~2.5 mm core + bellows</td></tr>
+          <tr><td>Fits crutch legs</td><td>19–25 mm</td></tr>
+          <tr><td>Target unit cost at volume</td><td>$3–6 / pair</td></tr>
+        </table>
+      </section>
+    </div>
+  </div>
+
+  <p class="foot">Concept visualization for a student design pitch. Dimensions and costs are design targets, not measured values. Soft rubber spikes grip packed snow and slush well; on bare glare ice, steel still grips better, so test both. This is not a certified medical device; test prototypes only on a controlled surface with a spotter.</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const stage = document.getElementById('stage');
+  const canvas = document.getElementById('c');
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.localClippingEnabled = true;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(32, 1, 1, 3000);
+  camera.position.set(170, 70, 200);
+  const controls = new THREE.OrbitControls(camera, canvas);
+  controls.target.set(20, 30, 0);
+  controls.enableDamping = true;
+  controls.minDistance = 60; controls.maxDistance = 560;
+  controls.enablePan = false;
+
+  scene.add(new THREE.HemisphereLight(0xeaf3ff, 0x30363d, 0.85));
+  const key = new THREE.DirectionalLight(0xffffff, 0.95); key.position.set(120, 220, 160); scene.add(key);
+  const rim = new THREE.DirectionalLight(0x9fd0ff, 0.45); rim.position.set(-160, 60, -140); scene.add(rim);
+  const under = new THREE.DirectionalLight(0xffffff, 0.5); under.position.set(0, -200, 40); scene.add(under);
+
+  const mat = {
+    rubber: new THREE.MeshStandardMaterial({color:0x2a2e34, roughness:0.82, side:THREE.DoubleSide}),
+    capRub: new THREE.MeshStandardMaterial({color:0x2a2e34, roughness:0.82, side:THREE.DoubleSide, emissive:0x2f7fbf, emissiveIntensity:0}),
+    seam:   new THREE.MeshStandardMaterial({color:0x07080a, roughness:1}),
+    sipe:   new THREE.MeshStandardMaterial({color:0x0b0d10, roughness:1}),
+    shaft:  new THREE.MeshStandardMaterial({color:0xbfc8d2, roughness:0.32, metalness:0.85, side:THREE.DoubleSide}),
+    steel:  new THREE.MeshStandardMaterial({color:0xdde2e7, roughness:0.22, metalness:1.0, side:THREE.DoubleSide}),
+    thread: new THREE.MeshStandardMaterial({color:0x3a404a, roughness:0.7}),
+    nub:    new THREE.MeshStandardMaterial({color:0x2f8f9d, roughness:0.85}),
+    wear:   new THREE.MeshStandardMaterial({color:0x173d44, roughness:0.6}),
+    pad:    new THREE.MeshStandardMaterial({color:0x246f7a, roughness:0.85, side:THREE.DoubleSide}),
+    drain:  new THREE.MeshStandardMaterial({color:0x0c1a1d, roughness:1}),
+    oring:  new THREE.MeshStandardMaterial({color:0xe3601a, roughness:0.5}),
+    gel:    new THREE.MeshStandardMaterial({color:0xe7a93c, roughness:0.35, transparent:true, opacity:0.92, side:THREE.DoubleSide}),
+    gelCut: new THREE.MeshStandardMaterial({color:0xf0b44a, roughness:0.5, side:THREE.DoubleSide}),
+    pom:    new THREE.MeshStandardMaterial({color:0xece6d6, roughness:0.28, side:THREE.DoubleSide}),
+    pomCut: new THREE.MeshStandardMaterial({color:0xf6f2e8, roughness:0.5, side:THREE.DoubleSide}),
+    gelRib: new THREE.MeshStandardMaterial({color:0xb77a1c, roughness:0.6, side:THREE.DoubleSide}),
+    rubCut: new THREE.MeshStandardMaterial({color:0x474d57, roughness:0.9, side:THREE.DoubleSide}),
+    hole:   new THREE.MeshStandardMaterial({color:0x0b0d10, roughness:1}),
+    ice:    new THREE.MeshStandardMaterial({color:0xe6f2fb, roughness:0.6, transparent:true, opacity:0.55})
+  };
+
+  // shared outer profile; seam low at 12 mm
+  const SEAM = 12, GAP = 0.35;
+  // rounded profile: flat 40 mm contact patch, 6 mm rounded edge, soft bulge, smooth taper, flex bellows at the neck
+  const full = (()=>{
+    const p = [[0,0],[20,0]];
+    for (let i=1;i<=10;i++){ const a = -Math.PI/2 + i/10*Math.PI/2; p.push([20+6*Math.cos(a), 6+6*Math.sin(a)]); }
+    for (let y=7; y<=12; y+=1) p.push([26 + 0.35*Math.sin((y-6)/6*Math.PI), y]);
+    const ss = t => t*t*(3-2*t);
+    for (let y=14; y<=40; y+=2){ const t=(y-12)/28; p.push([26 - (26-14.4)*ss(t), y]); }
+    for (let y=41; y<=52; y+=1) p.push([14.4 + 1.0*Math.pow(Math.sin(Math.PI*(y-40)/4),2), y]);
+    p.push([14,55],[13.8,58],[11.2,58]);
+    return p;
+  })();
+  const rAt = y => { for (let i=1;i<full.length;i++){ const [r0,y0]=full[i-1],[r1,y1]=full[i]; if (y>=y0 && y<=y1 && y1>y0) return r0+(r1-r0)*(y-y0)/(y1-y0);} return 0; };
+  const toV = a => a.map(p=>new THREE.Vector2(p[0],p[1]));
+  const RS = rAt(SEAM);
+
+  const tip = new THREE.Group(); scene.add(tip);
+
+  // C — upper body: outer shell from the seam up, closed underneath with the pad face
+  const upperProf = [[RS-1.6, SEAM+GAP],[rAt(SEAM+GAP), SEAM+GAP]].concat(full.filter(p=>p[1] > SEAM+GAP));
+  tip.add(new THREE.Mesh(new THREE.LatheGeometry(toV(upperProf), 90), mat.rubber));
+
+  // D — threaded spigot under the seam (ring), visible when the cap is off
+  const SP_IN = 20.2, SP_OUT = 22.4, SP_BOT = 8;
+  const spig = [[SP_IN, SEAM+GAP],[SP_OUT, SEAM+GAP],[SP_OUT, SP_BOT],[SP_IN, SP_BOT],[SP_IN, SEAM+GAP]];
+  tip.add(new THREE.Mesh(new THREE.LatheGeometry(toV(spig), 90), mat.rubber));
+  // three locking lugs on the spigot (the cap's L-slots catch these)
+  for (let i=0;i<3;i++){ const a = i/3*Math.PI*2;
+    const lug = new THREE.Mesh(new THREE.BoxGeometry(5, 1.6, 1.2), mat.thread);
+    lug.position.set(Math.sin(a)*(SP_OUT+0.5), SP_BOT+1.6, Math.cos(a)*(SP_OUT+0.5)); lug.rotation.y = a; tip.add(lug); }
+  // seam groove line
+  const seamLine = new THREE.Mesh(new THREE.CylinderGeometry(RS-0.4, RS-0.4, GAP*2.2, 90, 1, true), mat.seam); seamLine.position.y = SEAM; tip.add(seamLine);
+
+  // F — soft spike pad: disc + ~70 rubber nubs pointing down
+  const PAD_Y = SEAM + GAP - 0.05;
+  const padDisc = new THREE.Mesh(new THREE.CircleGeometry(SP_IN, 72).rotateX(Math.PI/2).translate(0, PAD_Y, 0), mat.pad); tip.add(padDisc);
+  // rugged spike: wide filleted root so it won't tear, steady taper, rounded wear tip
+  const NUB_LEN = 9.0, NUB_GEO = 6.0, SPLAY_MAX = 20 * Math.PI/180;   // spikes lengthened and fanned outward toward the rim
+  // rounder spike: smooth curved root fillet, gentle taper, full dome tip
+  const nubProf = [[0.01,0],[2.15,0],[1.95,-0.2],[1.75,-0.5],[1.6,-0.9],[1.5,-1.5],[1.42,-2.3],[1.35,-3.2],[1.3,-4.0],[1.28,-4.5],[0.01,-4.5]].map(p=>new THREE.Vector2(p[0],p[1]));
+  const nubGeo = new THREE.LatheGeometry(nubProf, 24);
+  const tipGeo = new THREE.SphereGeometry(1.28, 24, 14, 0, Math.PI*2, Math.PI/2, Math.PI/2); tipGeo.scale(1, 1.17, 1); tipGeo.translate(0, -4.5, 0);
+  // six drainage channels across the pad (no spikes in them)
+  const DRAINS = 3, CH_W = 1.9;   // 3 full-width channels = 6 drain spokes from the center
+  for (let i=0;i<DRAINS;i++){
+    const a = i/DRAINS*Math.PI;
+    const ch = new THREE.Mesh(new THREE.BoxGeometry(SP_IN*2-0.6, 0.5, CH_W), mat.drain);
+    ch.position.y = PAD_Y - 0.2; ch.rotation.y = a; tip.add(ch);
+  }
+  // rim notches let water escape past the spigot ring
+  for (let i=0;i<DRAINS*2;i++){
+    const a = i*Math.PI/DRAINS + Math.PI/2, rr = (SP_IN+SP_OUT)/2;
+    const n = new THREE.Mesh(new THREE.BoxGeometry(CH_W, 2.2, SP_OUT-SP_IN+0.4), mat.drain);
+    n.position.set(Math.sin(a)*rr, SP_BOT+0.95, Math.cos(a)*rr); n.rotation.y = a; tip.add(n);
+  }
+  // O-ring seal above the lugs
+  const oring = new THREE.Mesh(new THREE.TorusGeometry(SP_OUT+0.15, 0.55, 10, 90), mat.oring); oring.rotation.x = Math.PI/2; oring.position.y = SEAM - 0.9; tip.add(oring);
+  let nubCount = 0;
+  const S = 3.6, nubs = [];
+  for (let row=-7; row<=7; row++){
+    for (let col=-7; col<=7; col++){
+      const x = (col + (row%2 ? 0.5 : 0)) * S, z = row * S * 0.866;
+      const rad = Math.hypot(x,z);
+      if (rad > 17.8 || rad < 1.5) continue;
+      let inChannel = false;
+      for (let i=0;i<DRAINS;i++){ const a = i/DRAINS*Math.PI; if (Math.abs(-Math.sin(a)*x - Math.cos(a)*z) < CH_W/2 + 1.1) { inChannel = true; break; } }
+      if (inChannel) continue;
+      const g = new THREE.Group(); g.position.set(x, PAD_Y, z);
+      // tilt each spike outward; rim spikes lean the most, center ones stay near vertical
+      const th = SPLAY_MAX * Math.min(1, rad/17.8);
+      const dir = new THREE.Vector3(x/rad*Math.sin(th), -Math.cos(th), z/rad*Math.sin(th));
+      g.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0), dir);
+      g.scale.set(1, NUB_LEN/NUB_GEO, 1);
+      g.add(new THREE.Mesh(nubGeo, mat.nub)); g.add(new THREE.Mesh(tipGeo, mat.wear));
+      tip.add(g); nubs.push(g); nubCount++;
+    }
+  }
+  const NUB_TIP = PAD_Y - NUB_LEN * Math.cos(SPLAY_MAX*0.35); // ground sits at the inner spikes' tips
+
+  // ---- weather particles ----
+  const WX_N = 700, wxBox = {r:110, top:230};
+  const wxPos = new Float32Array(WX_N*3), wxVel = new Float32Array(WX_N);
+  for (let i=0;i<WX_N;i++){ const a=Math.random()*Math.PI*2, r=Math.sqrt(Math.random())*wxBox.r;
+    wxPos[i*3]=Math.cos(a)*r; wxPos[i*3+1]=Math.random()*wxBox.top; wxPos[i*3+2]=Math.sin(a)*r; wxVel[i]=0.6+Math.random()*0.6; }
+  const snowGeo = new THREE.BufferGeometry(); snowGeo.setAttribute('position', new THREE.BufferAttribute(wxPos, 3));
+  const snowPts = new THREE.Points(snowGeo, new THREE.PointsMaterial({color:0xffffff, size:2.4, transparent:true, opacity:0.9, depthWrite:false}));
+  snowPts.visible = false; scene.add(snowPts);
+  const rainPos = new Float32Array(WX_N*6);
+  const rainGeo = new THREE.BufferGeometry(); rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
+  const rainLines = new THREE.LineSegments(rainGeo, new THREE.LineBasicMaterial({color:0x7fb6e0, transparent:true, opacity:0.55}));
+  rainLines.visible = false; scene.add(rainLines);
+  let weather = 'clear';
+
+  // A + B — shaft and clamp
+  const shaftG = new THREE.Group(); tip.add(shaftG);
+  const SHAFT_BOT = 46;
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(11, 11, 230, 48, 1, true), mat.shaft); shaft.position.y = SHAFT_BOT + 115; shaftG.add(shaft);
+  const shaftEnd = new THREE.Mesh(new THREE.CircleGeometry(11, 48).rotateX(Math.PI/2).translate(0, SHAFT_BOT, 0), mat.shaft); shaftG.add(shaftEnd);
+  for (const y of [120,150]){ const h = new THREE.Mesh(new THREE.CylinderGeometry(2.2,2.2,23,16), mat.hole); h.rotation.z = Math.PI/2; h.position.y = y; shaftG.add(h); }
+
+  // I — shock-absorbing core: gel puck under the shaft end + gel sleeve around the shaft
+  const FERR_T = 1.4; // thickness of the acetal ferrule's base under the shaft end
+  const PUCK_BOT = 30.5, PUCK_H = SHAFT_BOT - FERR_T - PUCK_BOT, PUCK_R = 11.2;
+  const puckG = new THREE.Group(); puckG.position.y = PUCK_BOT; tip.add(puckG);
+  puckG.add(new THREE.Mesh(new THREE.CylinderGeometry(PUCK_R, PUCK_R, PUCK_H, 48).translate(0, PUCK_H/2, 0), mat.gel));
+  for (const f of [0.28, 0.52, 0.76]){ // compression ribs
+    const rib = new THREE.Mesh(new THREE.TorusGeometry(PUCK_R+0.05, 0.35, 8, 64), mat.gelRib); rib.rotation.x = Math.PI/2; rib.position.y = PUCK_H*f; puckG.add(rib); }
+  // J — rigid acetal (POM) ferrule: a cup the shaft sits in; moves with the shaft and presses on the gel
+  const SLV_IN = 11.05, SLV_OUT = 12.6, SLV_BOT = SHAFT_BOT - FERR_T, SLV_TOP = 57.5;
+  const ferrProf = [[0.01,SLV_BOT],[SLV_OUT,SLV_BOT],[SLV_OUT,SLV_TOP],[SLV_IN,SLV_TOP],[SLV_IN,SHAFT_BOT],[0.01,SHAFT_BOT]];
+  shaftG.add(new THREE.Mesh(new THREE.LatheGeometry(ferrProf.map(p=>new THREE.Vector2(p[0],p[1])), 64), mat.pom));
+  const ferrCut = new THREE.Group(); ferrCut.visible = false; shaftG.add(ferrCut);
+
+  // cut faces shown in cutaway (section through the middle, facing the viewer)
+  const cutFaces = new THREE.Group(); cutFaces.visible = false; tip.add(cutFaces);
+  function half(pts, material, parent){
+    for (const sgn of [1,-1]){
+      const sh = new THREE.Shape(); pts.forEach((p,i)=> i ? sh.lineTo(p[0]*sgn, p[1]) : sh.moveTo(p[0]*sgn, p[1]));
+      const m = new THREE.Mesh(new THREE.ShapeGeometry(sh), material); m.position.z = 0.02; (parent||cutFaces).add(m);
+    }
+  }
+  const outerUp = full.filter(p=>p[1] > SEAM+GAP && p[1] < 58);
+  half([[0, SEAM+GAP],[RS, SEAM+GAP]].concat(outerUp).concat([[13.8,58],[SLV_OUT,58],[SLV_OUT,SLV_BOT],[PUCK_R,SLV_BOT],[PUCK_R,PUCK_BOT],[0,PUCK_BOT]]), mat.rubCut);
+  half([[0,SLV_BOT],[SLV_OUT,SLV_BOT],[SLV_OUT,SLV_TOP],[SLV_IN,SLV_TOP],[SLV_IN,SHAFT_BOT],[0,SHAFT_BOT]], mat.pomCut, ferrCut);
+  const puckCut = new THREE.Group(); puckG.add(puckCut); puckCut.visible = false;
+  half([[0,0],[PUCK_R,0],[PUCK_R,PUCK_H],[0,PUCK_H]], mat.gelCut, puckCut);
+  for (const f of [0.28, 0.52, 0.76]){ const l = new THREE.Mesh(new THREE.PlaneGeometry(PUCK_R*2, 0.35), mat.gelRib); l.position.set(0, PUCK_H*f, 0.05); puckCut.add(l); }
+
+  const cutPlane = new THREE.Plane(new THREE.Vector3(0,0,-1), 0);
+  const clipMats = [mat.rubber, mat.shaft, mat.steel, mat.hole, mat.seam, mat.thread, mat.gel, mat.gelRib, mat.oring, mat.pom];
+  let cut = false;
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(14.4, 14.4, 5, 64, 1, true), mat.steel); band.position.y = 51; tip.add(band);
+  const sh = new THREE.Mesh(new THREE.BoxGeometry(6, 6, 9), mat.steel); sh.position.set(0, 51, 16.5); tip.add(sh);
+
+  // E — removable cap (hollow cup with ridged outside and siped sole)
+  const cap = new THREE.Group(); scene.add(cap);
+  const capMeshes = [];
+  const CAP_IN = SP_OUT + 0.3, CAP_FLOOR = 2.6;
+  const capProf = full.filter(p=>p[1] < SEAM-GAP)
+    .concat([[rAt(SEAM-GAP), SEAM-GAP],[CAP_IN, SEAM-GAP],[CAP_IN, CAP_FLOOR],[0.01, CAP_FLOOR]]);
+  const capBody = new THREE.Mesh(new THREE.LatheGeometry(toV(capProf), 90), mat.capRub); cap.add(capBody); capMeshes.push(capBody);
+  const capSole = new THREE.Mesh(new THREE.CircleGeometry(20, 72).rotateX(Math.PI/2).translate(0,0.01,0), mat.capRub); cap.add(capSole); capMeshes.push(capSole);
+  for (let i=0;i<24;i++){
+    const a = i/24*Math.PI*2, y = 8.6;
+    const f = new THREE.Mesh(new THREE.BoxGeometry(1.3, 4.6, 1.3), mat.sipe);
+    f.position.set(Math.sin(a)*(rAt(y)-0.1), y, Math.cos(a)*(rAt(y)-0.1)); f.rotation.y = a;
+    cap.add(f); capMeshes.push(f);
+  }
+  for (let x=-18; x<=18; x+=6){
+    const len = 2*Math.sqrt(Math.max(0, 18.5*18.5 - x*x));
+    const s = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.4, len), mat.sipe); s.position.set(x, -0.15, 0); cap.add(s); capMeshes.push(s);
+  }
+  const cross = new THREE.Mesh(new THREE.BoxGeometry(37, 0.4, 1.1), mat.sipe); cross.position.y = -0.15; cap.add(cross); capMeshes.push(cross);
+  // grip: two thin tread rings on the sole and short radial grooves around the rounded edge
+  for (const rr of [10, 19.2]){ const t = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.45, 6, 90), mat.sipe); t.rotation.x = Math.PI/2; t.position.y = -0.05; cap.add(t); capMeshes.push(t); }
+  for (let i=0;i<36;i++){ const a = i/36*Math.PI*2, y = 2.2;
+    const g = new THREE.Mesh(new THREE.BoxGeometry(1.0, 3.2, 1.0), mat.sipe);
+    const rr = rAt(y) - 0.05; g.position.set(Math.sin(a)*rr, y, Math.cos(a)*rr); g.rotation.order = 'YXZ'; g.rotation.y = a; g.rotation.x = -0.75;
+    cap.add(g); capMeshes.push(g); }
+
+  // ground: under the cap sole when on; under the spike tips when off
+  const GROUND_ON = -0.4, GROUND_OFF = NUB_TIP - 0.15;
+  const snow = new THREE.Mesh(new THREE.CylinderGeometry(110,110,3,64), mat.ice); scene.add(snow);
+  const grid = new THREE.GridHelper(300, 30, 0x8899aa, 0x8899aa);
+  grid.material.transparent = true; grid.material.opacity = 0.18; scene.add(grid);
+
+  // markers
+  const anchors = {
+    A:()=>new THREE.Vector3(11,150,0), B:()=>new THREE.Vector3(0,56,17), C:()=>new THREE.Vector3(-rAt(26)-0.5,26,4),
+    G:()=>new THREE.Vector3(-15.3,46,4),
+    D:()=>new THREE.Vector3(-RS-0.5,SEAM,4),
+    E:()=>{ const p = new THREE.Vector3(-23, 4, 10); return p.applyMatrix4(cap.matrixWorld); },
+    F:()=>new THREE.Vector3(nubs[Math.floor(nubs.length*0.62)].position.x, NUB_TIP, nubs[Math.floor(nubs.length*0.62)].position.z),
+    H:()=>new THREE.Vector3(12, PAD_Y-0.6, 0),
+    I:()=>new THREE.Vector3(5, PUCK_BOT + PUCK_H*0.4, 0.5),
+    J:()=>new THREE.Vector3(-11.8, 52 + shaftG.position.y, 0.5)
+  };
+  const markers = {};
+  for (const k in anchors){ const m=document.createElement('div'); m.className='marker'; m.textContent=k; stage.appendChild(m); markers[k]=m; }
+  document.querySelectorAll('#parts li').forEach(li=>{
+    li.addEventListener('mouseenter',()=>markers[li.dataset.part].classList.add('hot'));
+    li.addEventListener('mouseleave',()=>markers[li.dataset.part].classList.remove('hot'));
+  });
+
+  // ---- state: prog = unscrew progress (0..1 over 2 turns), off = removal (0..1) ----
+  const TWIST = Math.PI/2, DROP = SEAM - SP_BOT + 0.3;   // quarter turn unlocks; then the cap slides off the lugs
+  const ASIDE = new THREE.Vector3(72, GROUND_OFF + 0.15, 24);
+  let prog = 0, off = 0, wantOff = false, lastBand = '';
+  const stateEl = document.getElementById('state'), stateText = document.getElementById('stateText');
+  const rTwist = document.getElementById('rTwist'), rContact = document.getElementById('rContact'), note = document.getElementById('modeNote');
+  const onBtn = document.getElementById('onBtn'), offBtn = document.getElementById('offBtn'), coach = document.getElementById('coach');
+
+  const tmp = new THREE.Vector3(), seated = new THREE.Vector3(), lifted = new THREE.Vector3();
+  function apply(){
+    // screw: rotate and lower
+    const ang = -prog * TWIST;
+    seated.set(0, 0, 0);
+    if (off <= 0){ cap.position.copy(seated); cap.rotation.set(0, ang, 0); }
+    else {
+      // lift off, then carry aside in an arc and lay it down
+      const e = off<.5 ? 2*off*off : 1-Math.pow(-2*off+2,2)/2;
+      lifted.set(0, -DROP, 0);
+      cap.position.lerpVectors(lifted, ASIDE, e);
+      cap.position.y += Math.sin(Math.PI*e) * 26;
+      cap.rotation.set(0, ang - e*0.8, 0);
+    }
+    const ground = GROUND_ON + (GROUND_OFF - GROUND_ON) * off;
+    grid.position.y = ground; snow.position.y = ground - 1.5;
+    snow.visible = off > 0.02 || weather !== 'clear'; grid.visible = !snow.visible;
+
+    rTwist.textContent = Math.round((off > 0.02 ? 1 : prog) * 90) + '° of 90°';
+    const band = off > 0.98 ? 'snow' : (prog < 0.01 && off < 0.01) ? 'floor' : 'mid';
+    rContact.textContent = band==='snow' ? nubCount + ' soft spikes' : band==='floor' ? 'Smooth sole' : (off > 0.02 ? 'Coming off' : 'Unlocking');
+    if (band !== lastBand){
+      lastBand = band;
+      stateEl.className = 'state' + (band==='floor' ? '' : ' ' + band);
+      stateText.textContent = band==='floor' ? 'Cap on · floor' : band==='snow' ? 'Cap off · snow' : 'Twisting…';
+      note.textContent = band==='floor'
+        ? 'The smooth siped sole is on the ground. It grips wet tile and dry pavement indoors and out.'
+        : band==='snow'
+        ? 'Cap off. ' + nubCount + ' thick-rooted rubber spikes fan out and dig into the ground, so the tip resists sliding sideways. Drain channels push water and slush out the sides, and the O-ring keeps the lock dry. Tap the cap to put it back on.'
+        : 'Twist all the way to 90° and the cap clicks free. Let go early and it springs back to locked.';
+      onBtn.setAttribute('aria-pressed', String(band==='floor'));
+      offBtn.setAttribute('aria-pressed', String(band==='snow'));
+    }
+  }
+  onBtn.onclick = ()=>{ hideCoach(); wantOff = false; };
+  let stepT = -1;
+  document.getElementById('stepBtn').onclick = ()=>{ hideCoach(); stepT = performance.now(); };
+  offBtn.onclick = ()=>{ hideCoach(); wantOff = true; };
+  function setWeather(w){
+    weather = w;
+    document.querySelectorAll('[data-wx]').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.wx===w)));
+    snowPts.visible = w==='snow'; rainLines.visible = w==='rain';
+    const wet = w==='rain';
+    mat.nub.roughness = wet ? 0.28 : 0.85; mat.pad.roughness = wet ? 0.3 : 0.85; mat.wear.roughness = wet ? 0.25 : 0.6;
+    mat.capRub.roughness = wet ? 0.35 : 0.82; mat.rubber.roughness = wet ? 0.35 : 0.82;
+    if (w==='rain'){ mat.ice.color.set(0x8fb3cc); mat.ice.roughness = 0.05; mat.ice.opacity = 0.5; }
+    else { mat.ice.color.set(0xe6f2fb); mat.ice.roughness = 0.6; mat.ice.opacity = 0.55; }
+    apply();
+  }
+  document.querySelectorAll('[data-wx]').forEach(b=>b.addEventListener('click',()=>{ hideCoach(); setWeather(b.dataset.wx); }));
+
+  // ---- drag the cap to unscrew; tap it to put it back ----
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  function hitCap(e){
+    const r = canvas.getBoundingClientRect();
+    ndc.set(((e.clientX-r.left)/r.width)*2-1, -((e.clientY-r.top)/r.height)*2+1);
+    ray.setFromCamera(ndc, camera);
+    return ray.intersectObjects(capMeshes, false).length > 0;
+  }
+  let drag = null, hovering = false;
+  function hideCoach(){ coach.classList.add('gone'); }
+  function setHover(h){
+    if (h === hovering) return; hovering = h;
+    canvas.classList.toggle(off > 0.5 ? 'oncap' : 'onbase', h);
+    if (!h){ canvas.classList.remove('oncap'); canvas.classList.remove('onbase'); }
+    mat.capRub.emissiveIntensity = h ? 0.2 : 0;
+  }
+  canvas.addEventListener('pointerdown', e=>{
+    if (!hitCap(e)) return;
+    hideCoach();
+    controls.enabled = false;
+    canvas.setPointerCapture(e.pointerId);
+    if (off > 0.5){ drag = {tap:true}; return; }      // cap lying aside: tap to reattach
+    drag = {x:e.clientX, start:prog};
+    canvas.classList.add('twisting');
+  }, true);
+  canvas.addEventListener('pointermove', e=>{
+    if (drag && !drag.tap){
+      const dir = camera.position.y >= 0 ? 1 : -1;
+      prog = Math.max(0, Math.min(1, drag.start + (e.clientX - drag.x) * 0.008 * dir));
+      wantOff = prog >= 1; apply();
+      return;
+    }
+    if (!drag && e.pointerType === 'mouse') setHover(hitCap(e));
+  });
+  function endDrag(){
+    if (!drag) return;
+    if (drag.tap) wantOff = false;
+    else wantOff = prog >= 0.98;   // released before 90° → springs back to locked
+    drag = null; controls.enabled = true; canvas.classList.remove('twisting');
+  }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+  canvas.addEventListener('pointerleave', ()=>{ if (!drag) setHover(false); });
+
+  // ---- camera views ----
+  const views = { side:{pos:[170,70,200],target:[20,30,0]}, seam:{pos:[60,22,100],target:[10,8,0]}, under:{pos:[30,-150,70],target:[0,6,0]} };
+  let tween = null;
+  const cutBtn = document.getElementById('cutBtn');
+  cutBtn.onclick = ()=>{
+    cut = !cut; cutBtn.setAttribute('aria-pressed', String(cut));
+    clipMats.forEach(m=>{ m.clippingPlanes = cut ? [cutPlane] : []; m.needsUpdate = true; });
+    cutFaces.visible = cut; puckCut.visible = cut; ferrCut.visible = cut;
+    if (cut){
+      const to = {p:new THREE.Vector3(0, 46, 150), t:new THREE.Vector3(0, 36, 0)};
+      if (reduce){ camera.position.copy(to.p); controls.target.copy(to.t); }
+      else tween = {from:{p:camera.position.clone(), t:controls.target.clone()}, to, start:performance.now(), dur:900};
+    }
+  };
+  document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{
+    const v = views[b.dataset.view];
+    const to = {p:new THREE.Vector3(...v.pos), t:new THREE.Vector3(...v.target)};
+    if (reduce){ camera.position.copy(to.p); controls.target.copy(to.t); return; }
+    tween = {from:{p:camera.position.clone(), t:controls.target.clone()}, to, start:performance.now(), dur:900};
+  }));
+
+  function resize(){ const w=stage.clientWidth, h=stage.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); }
+  new ResizeObserver(resize).observe(stage); resize();
+
+  const v = new THREE.Vector3();
+  function placeMarkers(){
+    const w = stage.clientWidth, h = stage.clientHeight;
+    cap.updateMatrixWorld();
+    for (const k in anchors){
+      v.copy(anchors[k]()); v.project(camera);
+      const m = markers[k];
+      let op = (v.z>1 || Math.abs(v.x)>1.05 || Math.abs(v.y)>1.05) ? 0 : 1;
+      if (k==='F' && off < 0.5 && camera.position.y > 0) op = 0.3;
+      if ((k==='I' || k==='J') && !cut) op = Math.min(op, 0.3);
+      if (drag && !drag.tap) op = Math.min(op, 0.25);
+      m.style.opacity = op;
+      m.style.left = ((v.x+1)/2*w)+'px'; m.style.top = ((1-v.y)/2*h)+'px';
+    }
+  }
+
+  apply();
+  const SPEED = reduce ? 1 : 0.035;
+  function loop(now){
+    if (tween){
+      const k = Math.min(1,(now-tween.start)/tween.dur), e = k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+      camera.position.lerpVectors(tween.from.p, tween.to.p, e);
+      controls.target.lerpVectors(tween.from.t, tween.to.t, e);
+      if (k===1) tween = null;
+    }
+    if (!drag || drag.tap){
+      let changed = false;
+      if (wantOff){
+        if (prog < 1){ prog = Math.min(1, prog + SPEED*2); changed = true; }
+        else if (off < 1){ off = Math.min(1, off + SPEED*0.9); changed = true; }
+      } else {
+        if (off > 0){ off = Math.max(0, off - SPEED*0.9); changed = true; }
+        else if (prog > 0){ prog = Math.max(0, prog - SPEED*2); changed = true; }
+      }
+      if (changed) apply();
+    }
+    controls.update();
+    // looking up from below the ground: hide the ground so it doesn't haze the underside view
+    const below = camera.position.y < grid.position.y;
+    snow.material.opacity = below ? 0 : (weather === 'rain' ? 0.5 : 0.55); grid.material.opacity = below ? 0 : 0.18;
+    if (weather !== 'clear' && !reduce){
+      const snowy = weather === 'snow', t = now*0.001;
+      for (let i=0;i<WX_N;i++){
+        let y = wxPos[i*3+1] - wxVel[i]*(snowy ? 0.5 : 4.2);
+        if (snowy){ wxPos[i*3] += Math.sin(t + i)*0.08; wxPos[i*3+2] += Math.cos(t*0.8 + i)*0.08; }
+        if (y < grid.position.y){ y = wxBox.top; }
+        wxPos[i*3+1] = y;
+        if (!snowy){ const j=i*6; rainPos[j]=rainPos[j+3]=wxPos[i*3]; rainPos[j+2]=rainPos[j+5]=wxPos[i*3+2]; rainPos[j+1]=y; rainPos[j+4]=y+7; }
+      }
+      if (snowy) snowGeo.attributes.position.needsUpdate = true; else rainGeo.attributes.position.needsUpdate = true;
+    } else if (weather === 'rain' && reduce){
+      for (let i=0;i<WX_N;i++){ const j=i*6, y=wxPos[i*3+1]; rainPos[j]=rainPos[j+3]=wxPos[i*3]; rainPos[j+2]=rainPos[j+5]=wxPos[i*3+2]; rainPos[j+1]=y; rainPos[j+4]=y+7; }
+      rainGeo.attributes.position.needsUpdate = true;
+    }
+    if (stepT >= 0){
+      const k = reduce ? 1 : Math.min(1, (now - stepT)/750);
+      const p = Math.sin(Math.PI*k);
+      // shaft presses 2.5 mm into the gel core, which squashes and bulges slightly, then rebounds
+      shaftG.position.y = -2.5*p;
+      puckG.scale.set(1 + 0.05*p, (PUCK_H - 2.5*p)/PUCK_H, 1 + 0.05*p);
+      const s = 1 - 0.015*p;                              // slight outer squash of the bellows and rim
+      tip.scale.set(1 + (1-s)*0.35, s, 1 + (1-s)*0.35);
+      if (off < 0.02) cap.scale.copy(tip.scale);
+      if (k === 1){ stepT = -1; tip.scale.set(1,1,1); cap.scale.set(1,1,1); shaftG.position.y = 0; puckG.scale.set(1,1,1); }
+    }
+    renderer.render(scene, camera);
+    placeMarkers();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</html>

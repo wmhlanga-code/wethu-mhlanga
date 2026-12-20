@@ -53,7 +53,42 @@
     "href": "projects.html",
     "title": "Projects",
     "section": "",
-    "text": "ECON 294, fall 2026\nHow Does Industry Affect Corporate Financial Strategy?\nAn R analysis of how nine South African companies in telecoms, banking and food retail decide between investing, paying dividends and repaying debt. Uses regression, PCA and k-means clustering to test whether industry shapes those choices.\nR, Quarto, ggplot2, dplyr\n\nRead the report\nCode\n\n\n\n\n\n\n\n\n\n\nSummer research, 2026\nFrogtown Skills Hub\nA skill-sharing directory for the Frogtown neighborhood in Saint Paul, built with the Frogtown Neighborhood Association. Neighbors list what they can help with, admins approve listings, and anyone can search by skill, language or area and message each other.\nNext.js, TypeScript, Supabase (PostgreSQL), Tailwind CSS\n\nVisit site\nCode\n\n\n\n\n\n\n\nRancho · Winter-Safe Crutch Tip\n\n\nMacalester Macathon 2026, People's Choice Award\nRancho: Winter-Safe Crutch Tip\nA weather-adaptive crutch tip that cuts slip risk on snow and rain, designed with Team Sankofa (5 members). A twist-off cap exposes rubber snow spikes over a shock-absorbing gel core. We sized a $380M serviceable market and modeled unit economics at an $11.76 cost against a $35 retail price per pair.\nProduct design, market sizing, unit economics\n\n\n\n\n\nNo matching items"
+    "text": "ECON 294, fall 2026\nHow Does Industry Affect Corporate Financial Strategy?\nAn R analysis of how nine South African companies in telecoms, banking and food retail decide between investing, paying dividends and repaying debt. Uses regression, PCA and k-means clustering to test whether industry shapes those choices.\nR, Quarto, ggplot2, dplyr\n\nRead the report\nCode\n\n\n\n\n\n\n\n\n\n\nSummer research, 2026\nFrogtown Skills Hub\nA skill-sharing directory for the Frogtown neighborhood in Saint Paul, built with the Frogtown Neighborhood Association. Neighbors list what they can help with, admins approve listings, and anyone can search by skill, language or area and message each other.\nNext.js, TypeScript, Supabase (PostgreSQL), Tailwind CSS\n\nVisit site\nCode\n\n\n\n\n\n\n\n\n\n\nMacalester Macathon 2026, People's Choice Award\nRancho: Winter-Safe Crutch Tip\nA crutch tip for snow and rain, designed with Team Sankofa (5 members). A quarter twist removes the cap to expose soft rubber spikes over a shock-absorbing gel core. We sized a $380M serviceable market and costed the tip at $11.76 each against a $35 retail price per pair.\nInteractive 3D model, market sizing, unit economics\n\nExplore the 3D model\n\n\n\n\n\n\nNo matching items"
+  },
+  {
+    "objectID": "projects/rancho/index.html",
+    "href": "projects/rancho/index.html",
+    "title": "Rancho: Winter-Safe Crutch Tip",
+    "section": "",
+    "text": "How might we improve the mobility experience for crutch users during harsh weather conditions (snow and rain)?\nRancho is a crutch tip built for Minnesota winters. On dry floors it works like a normal rubber tip. When it snows, one quarter twist takes off the bottom cap and exposes a pad of soft rubber spikes that grip packed snow and slush. We pitched it at the 2026 Macalester Macathon and won the People’s Choice Award."
+  },
+  {
+    "objectID": "projects/rancho/index.html#interactive-3d-model",
+    "href": "projects/rancho/index.html#interactive-3d-model",
+    "title": "Rancho: Winter-Safe Crutch Tip",
+    "section": "Interactive 3D model",
+    "text": "Interactive 3D model\n\n\n\n\n\nDrag to turn the model. Drag the bottom cap sideways to twist it off, and tap it to put it back. Open full screen"
+  },
+  {
+    "objectID": "projects/rancho/index.html#the-problem",
+    "href": "projects/rancho/index.html#the-problem",
+    "title": "Rancho: Winter-Safe Crutch Tip",
+    "section": "The problem",
+    "text": "The problem\nOne slip can undo weeks of recovery. Standard crutch tips are smooth rubber, which is fine indoors and dangerous on snow, slush and wet pavement. In the Twin Cities, winters with more snowfall see more slip-and-fall injuries, and around 10 million people in the U.S. use crutches temporarily after an injury."
+  },
+  {
+    "objectID": "projects/rancho/index.html#the-design",
+    "href": "projects/rancho/index.html#the-design",
+    "title": "Rancho: Winter-Safe Crutch Tip",
+    "section": "The design",
+    "text": "The design\n\nTwist-off cap. A quarter turn releases the smooth outer cap. Twist it back on and it clicks into place for indoor floors.\nSoft spike pad. Thick-rooted rubber spikes fan outward toward the rim so they dig in and resist sideways slips, without scratching floors the way steel spikes do.\nShock-absorbing core. A viscoelastic gel puck under a rigid acetal (POM) cup compresses with each step to soften the jolt on wrists and shoulders.\nDrainage and seal. Channels push water and slush out the sides, and an O-ring keeps the twist lock dry."
+  },
+  {
+    "objectID": "projects/rancho/index.html#the-numbers",
+    "href": "projects/rancho/index.html#the-numbers",
+    "title": "Rancho: Winter-Safe Crutch Tip",
+    "section": "The numbers",
+    "text": "The numbers\n\n\n\n\n\n\n\nMarket\nSize\n\n\n\n\nTotal addressable market: crutch users worldwide\n$1 billion\n\n\nServiceable market: regions with snowy or rainy seasons\n$380 million\n\n\nObtainable market: 5% of the serviceable market\n$19 million\n\n\n\nWe costed a first run of 50 pairs (100 tips) at $11.76 per tip, made up of $5.00 fixed and $6.76 variable costs, or $1,176 in total. Materials are silica-reinforced rubber, viscoelastic PU gel and acetal. We proposed a retail price of $35 per pair, with production taking 3–4 weeks.\n\nRancho is a student concept from a design competition, not a certified medical device. Dimensions and costs are design targets.\n\nBack to projects"
   },
   {
     "objectID": "index.html",

@@ -151,3 +151,15 @@ h2.section-heading {
 @media (prefers-reduced-motion: reduce) {
   .project-shot img { transition: none; }
 }
+
+// Embedded 3D model on project pages
+.model-frame {
+  aspect-ratio: 4 / 3;
+  border: 1px solid $line;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  background: #121b24;
+  iframe { display: block; width: 100%; height: 100%; border: 0; }
+}
+@media (max-width: 576px) { .model-frame { aspect-ratio: 1 / 1; } }
+.model-help { color: $muted; font-size: 0.9rem; margin-top: 0.5rem; }
