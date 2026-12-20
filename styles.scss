@@ -106,7 +106,7 @@ h2.section-heading {
   color: #8FD3B9;
   font-family: ui-monospace, Menlo, monospace;
   font-size: 0.8rem;
-  word-break: break-all;
+  word-break: normal;
   span:first-child { color: #E6EBF0; font-size: 1rem; }
 }
 .project-when { color: $muted; font-size: 0.85rem; margin: 0 0 0.25rem; }

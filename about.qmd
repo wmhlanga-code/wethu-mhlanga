@@ -17,7 +17,7 @@ Outside of analytics and academics, I love playing board games, staying active, 
 Sep 2025 – May 2029, GPA 3.81/4.0
 
 - **Relevant coursework:** Linear Algebra, Machine Learning, Statistical Modeling, Data Visualization, Object-Oriented Programming, Principles of Economics, Introduction to Corporate Finance
-- **Honors:** Dean's List; Kofi Annan Scholarship; Turck Presidential Honor Scholarship; Davis United World College Scholarship
+- **Honors:** Dean's List; Kofi Annan Scholarship; Turck Presidential Honor Scholarship; Davis United World College Scholarship; SEASAC 2025 Football First Place; SEASAC 2025 Rugby Second Place
 
 **UWC South East Asia (Dover Campus)**, Singapore
 
@@ -36,6 +36,13 @@ Sep 2025 – May 2029, GPA 3.81/4.0
 - Benchmarked 10+ global community platforms to analyze their data structures and engagement models.
 - Built a PostgreSQL/Supabase schema with 8 normalized tables, custom indexing, and Row-Level Security.
 - Developed a mobile-first Next.js/TypeScript directory with real-time multi-filter search across 13 zones. [Visit the site](https://frogtownskillshub.vercel.app)
+
+### ITS Help Desk Summer Consultant
+*Macalester College, June – Aug 2026*
+
+- Provided first-line campus support as the primary point of contact for Macalester students, faculty, and staff.
+- Diagnosed and resolved software issues (Mac/Windows) and basic network and account access problems.
+- Documented service requests in the IT ticketing system, resolving tier-1 issues.
 
 
 ## Leadership
