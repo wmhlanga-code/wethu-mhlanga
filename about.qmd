@@ -23,13 +23,6 @@ Sep 2025 – May 2029, GPA 3.81/4.0
 
 ## Experience
 
-### MacFund Fundraising Specialist
-*Macalester College, Sep 2026 – present*
-
-- Drive alumni and parent engagement through outreach calls, updates, and fundraising conversations.
-- Helped plan major campus events, including the 2026 Reunion and academic prep.
-- Manage donor relationships through personalized correspondence and inquiry support.
-
 ### Research Assistant
 *Macalester College with the Frogtown Neighborhood Association, June – Aug 2026*
 
@@ -37,12 +30,19 @@ Sep 2025 – May 2029, GPA 3.81/4.0
 - Built a PostgreSQL/Supabase schema with 8 normalized tables, custom indexing, and Row-Level Security.
 - Developed a mobile-first Next.js/TypeScript directory with real-time multi-filter search across 13 zones. [Visit the site](https://frogtownskillshub.vercel.app)
 
+### MacFund Fundraising Specialist
+*Macalester College, Sep 2026 – present*
+
+- Strengthened alumni engagement during Give to Macalester Days 2026, which raised $1.17M from 2,286 donors, through outreach calls.
+- Supported delivery of Reunion 2026, attended by 1,400+ alumni, by helping plan event logistics.
+- Manage donor relationships through personalized correspondence and inquiry support.
+
 ### ITS Help Desk Summer Consultant
 *Macalester College, June – Aug 2026*
 
 - Provided first-line campus support as the primary point of contact for Macalester students, faculty, and staff.
 - Diagnosed and resolved software issues (Mac/Windows) and basic network and account access problems.
-- Documented service requests in the IT ticketing system, resolving tier-1 issues.
+- Documented service requests in the IT ticketing system and resolved tier-1 issues.
 
 
 ## Leadership
